@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #060F29;
+  --bg-canvas-mid: #0A183D;
+  --bg-surface: #0D1E4A;
+  --bg-surface-hover: #132861;
+  --bg-panel: rgba(13, 30, 74, 0.84);
+
+  --accent-blue: #3B82F6;
+  --accent-blue-bright: #2563EB;
+  --accent-cyan: #22D3EE;
+  --accent-gold: #FACC15;
+  --accent-emerald: #10B981;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #93A8CE;
+
+  --border-subtle: rgba(96, 165, 250, 0.22);
+
+  --shadow-panel: 0 14px 36px -12px rgba(2, 6, 23, 0.78), 0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-card: 0 8px 20px -8px rgba(2, 6, 23, 0.75), 0 4px 0 0 rgba(2, 6, 23, 0.45);
+  --shadow-card-hover: 0 16px 32px -12px rgba(2, 6, 23, 0.9), 0 0 24px -8px rgba(96, 165, 250, 0.35);
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  a,
+  button,
+  input {
+    touch-action: manipulation;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.editor-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  background-color: #091536;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: #f8fafc;
+}
+
+.editor-input::placeholder {
+  color: #64748b;
+}
+
+/* Royal midnight-blue diagonal stripe & dot-matrix backdrop */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #0B2566;
+  background-image:
+    radial-gradient(rgba(4, 14, 46, 0.45) 1px, transparent 1px),
+    repeating-linear-gradient(
+      135deg,
+      #09225E 0px,
+      #09225E 64px,
+      rgba(4, 13, 44, 0.55) 64px,
+      rgba(4, 13, 44, 0.55) 65.5px,
+      rgba(59, 130, 246, 0.18) 65.5px,
+      rgba(59, 130, 246, 0.18) 67px,
+      #102F78 67px,
+      #102F78 131px,
+      rgba(4, 13, 44, 0.55) 131px,
+      rgba(4, 13, 44, 0.55) 132.5px,
+      rgba(59, 130, 246, 0.18) 132.5px,
+      rgba(59, 130, 246, 0.18) 134px
+    );
+  background-size: 7px 7px, auto;
+}
+
+.ambient-glow-top {
+  position: absolute;
+  top: -180px;
+  left: 50%;
+  width: 760px;
+  height: 440px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(37, 99, 235, 0.2) 0%,
+    rgba(34, 211, 238, 0.06) 45%,
+    transparent 74%
+  );
+  filter: blur(28px);
+}
+
+.ambient-glow-bottom {
+  position: absolute;
+  bottom: -200px;
+  left: 50%;
+  width: 680px;
+  height: 380px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(4, 12, 36, 0.55) 0%,
+    transparent 76%
+  );
+  filter: blur(32px);
+}
+
+/* Glass / royal panel surface */
+.royal-panel {
+  background: linear-gradient(160deg, rgba(16, 36, 89, 0.92) 0%, rgba(11, 25, 64, 0.95) 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Subtle interior dotted texture for cards */
+.card-dot-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 8px 8px;
+  opacity: 0.8;
+}
+
+/* Main card moves upward on hover while static base stays anchored */
+.royal-link-card {
+  transform: translateY(0);
+  will-change: transform;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.royal-link-card:hover {
+  transform: translateY(-4px);
+}
+
+.royal-link-card:active {
+  transform: translateY(2px);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}
+
+.status-pulse {
+  animation: statusPulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-enter,
+  .status-pulse {
+    animation: none;
+  }
+
+  .royal-link-card {
+    transition-duration: 0.01ms;
+  }
+}

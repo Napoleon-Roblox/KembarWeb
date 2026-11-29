@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output & TypeScript cache
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Archives & local OS files
+*.zip
+.vercel/
+.DS_Store
+Thumbs.db
