@@ -81,11 +81,26 @@ export function useSiteConfig(adminToken: string | null, onAuthExpired?: () => v
           signal: controller.signal,
           cache: 'no-store',
         });
-        if (!res.ok) {
+        const text = await res.text();
+        let data: RemoteConfigResponse = {};
+        try {
+          data = text ? (JSON.parse(text) as RemoteConfigResponse) : {};
+        } catch {
+          if (!res.ok) {
+            setSyncStatus('error');
+            setSyncError(`Endpoint /api/config error (${res.status}).`);
+          }
           return;
         }
-        const data = (await res.json()) as RemoteConfigResponse;
+
         setDbConfigured(Boolean(data.configured));
+
+        if (!res.ok) {
+          setSyncStatus('error');
+          setSyncError(data.error || `Gagal memuat dari Supabase (${res.status}).`);
+          return;
+        }
+
         if (data.configured && data.config) {
           const normalized = normalizeConfig(data.config);
           setConfig(normalized);
@@ -136,7 +151,15 @@ export function useSiteConfig(adminToken: string | null, onAuthExpired?: () => v
           body: JSON.stringify({ config: nextConfig }),
         });
 
-        const payload = (await res.json()) as { ok?: boolean; error?: string };
+        const rawText = await res.text();
+        let payload: { ok?: boolean; error?: string } = {};
+        try {
+          payload = rawText ? (JSON.parse(rawText) as { ok?: boolean; error?: string }) : {};
+        } catch {
+          setSyncStatus('error');
+          setSyncError(`Server mengembalikan respons non-JSON (${res.status}).`);
+          return;
+        }
 
         if (res.status === 401) {
           setSyncStatus('error');
@@ -147,7 +170,7 @@ export function useSiteConfig(adminToken: string | null, onAuthExpired?: () => v
 
         if (!res.ok || !payload.ok) {
           setSyncStatus('error');
-          setSyncError(payload.error || 'Gagal menyimpan ke Supabase.');
+          setSyncError(payload.error || `Gagal menyimpan ke Supabase (${res.status}).`);
           return;
         }
 

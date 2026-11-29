@@ -1,4 +1,4 @@
-import { readJsonBody, signAdminToken, verifyPasscode } from '../server/auth.js';
+import { readJsonBody, signAdminToken, verifyPasscode } from './_lib/auth.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {

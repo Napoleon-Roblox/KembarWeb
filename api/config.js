@@ -1,10 +1,10 @@
-import { readJsonBody, verifyAdminToken } from '../server/auth.js';
+import { readJsonBody, verifyAdminToken } from './_lib/auth.js';
 import {
   fetchSiteConfigFromSupabase,
   getSupabaseCredentials,
   isValidSiteConfig,
   saveSiteConfigToSupabase,
-} from '../server/supabaseStore.js';
+} from './_lib/supabaseStore.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       return res.status(503).json({
         ok: false,
         error:
-          'SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel Environment Variables.',
+          'SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel Environment Variables.',
       });
     }
 

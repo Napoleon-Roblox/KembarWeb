@@ -40,6 +40,20 @@ function buildHeaders(serviceKey, extra = {}) {
   };
 }
 
+function formatSupabaseError(status, rawText, action) {
+  if (
+    rawText.includes('42P01') ||
+    rawText.includes('PGRST205') ||
+    rawText.includes(TABLE_NAME)
+  ) {
+    return 'Tabel site_configs belum dibuat di Supabase. Jalankan isi supabase/schema.sql di SQL Editor Supabase.';
+  }
+  if (status === 401 || status === 403) {
+    return 'SUPABASE_SERVICE_ROLE_KEY tidak valid atau ditolak Supabase.';
+  }
+  return `Supabase ${action} gagal (${status})${rawText ? `: ${rawText.slice(0, 140)}` : ''}`;
+}
+
 export async function fetchSiteConfigFromSupabase(creds) {
   const endpoint =
     `${creds.url}/rest/v1/${TABLE_NAME}` +
@@ -47,15 +61,11 @@ export async function fetchSiteConfigFromSupabase(creds) {
 
   const response = await fetch(endpoint, {
     headers: buildHeaders(creds.serviceKey),
-    cache: 'no-store',
   });
 
   if (!response.ok) {
     const text = await response.text().catch(() => '');
-    if (text.includes('42P01') || text.includes(TABLE_NAME)) {
-      throw new Error('Tabel site_configs belum dibuat di Supabase.');
-    }
-    throw new Error(`Supabase GET gagal (${response.status}).`);
+    throw new Error(formatSupabaseError(response.status, text, 'GET'));
   }
 
   const rows = await response.json();
@@ -92,11 +102,6 @@ export async function saveSiteConfigToSupabase(creds, config) {
 
   if (!response.ok) {
     const text = await response.text().catch(() => '');
-    if (text.includes('42P01') || text.includes(TABLE_NAME)) {
-      throw new Error(
-        'Tabel site_configs belum dibuat di Supabase. Jalankan isi supabase/schema.sql di SQL Editor.'
-      );
-    }
-    throw new Error(`Supabase SAVE gagal (${response.status}).`);
+    throw new Error(formatSupabaseError(response.status, text, 'SAVE'));
   }
 }

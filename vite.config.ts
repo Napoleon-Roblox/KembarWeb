@@ -6,13 +6,13 @@ import {
   signAdminToken,
   verifyAdminToken,
   verifyPasscode,
-} from './server/auth.js';
+} from './api/_lib/auth.js';
 import {
   fetchSiteConfigFromSupabase,
   getSupabaseCredentials,
   isValidSiteConfig,
   saveSiteConfigToSupabase,
-} from './server/supabaseStore.js';
+} from './api/_lib/supabaseStore.js';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
