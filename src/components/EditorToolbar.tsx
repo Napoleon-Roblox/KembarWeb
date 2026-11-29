@@ -117,6 +117,21 @@ export function EditorToolbar({
             <UserCog className="w-3.5 h-3.5 text-[#67E8F9]" aria-hidden="true" />
             <span>Profil &amp; Logo</span>
           </button>
+
+          <button
+            type="button"
+            onClick={onForceSync}
+            disabled={syncStatus === 'saving'}
+            title="Simpan seluruh konfigurasi saat ini ke Supabase"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E4A3E] border border-[#10B981]/50 text-xs font-bold text-[#6EE7B7] hover:brightness-110 disabled:opacity-60 cursor-pointer"
+          >
+            {syncStatus === 'saving' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Cloud className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            <span>{syncStatus === 'saving' ? 'Menyimpan...' : 'Simpan ke Supabase'}</span>
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
